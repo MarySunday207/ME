@@ -1,0 +1,134 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>ME - Made Easy</title> 
+
+<!-- PWA Meta Tags & Web Manifest Configurations for 'ME' -->
+<meta name="theme-color" content="#08111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22ME%22,%22short_name%22:%22ME%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%2308111f%22,%22theme_color%22:%22%2308111f%22,%22icons%22:[{%22src%22:%22https://icons8.com}]}">
+
+<link href="https://googleapis.com" rel="stylesheet"> 
+<style> 
+:root{ --bg:#08111f; --card:#10203d; --accent:#3b82f6; --accent2:#38bdf8; --text:#f0f6ff; --muted:#94a3b8; --border:rgba(56,189,248,.15); } 
+*{ margin:0; padding:0; box-sizing:border-box; } 
+body{ background:linear-gradient(180deg,#08111f,#10203d); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; padding-bottom: 40px; } 
+
+header{ padding:20px; border-bottom:1px solid var(--border); position:sticky; top:0; background:rgba(8,17,31,.95); backdrop-filter:blur(10px); display: flex; justify-content: space-between; align-items: center; z-index: 1000; } 
+.logo-container { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; }
+.logo{ font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; } 
+
+/* Welcome Banner (What People See First) */
+.welcome-banner { background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(59,130,246,0.15)); border: 1px solid rgba(56,189,248,0.3); border-radius: 14px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; transition: opacity 0.4s ease; }
+.welcome-text h4 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #fff; margin-bottom: 2px; }
+.welcome-text p { font-size: 0.85rem; color: var(--accent2); }
+.close-banner-btn { background: transparent; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; margin-top: 0; padding: 0 5px; }
+
+.container{ padding:20px; max-width:1100px; margin:auto; } 
+.hero{ padding:25px; border-radius:20px; background:rgba(59,130,246,.1); border:1px solid var(--border); margin-bottom:20px; } 
+.hero h1{ font-family:'Playfair Display',serif; font-size:2.3rem; margin-bottom:10px; } 
+.hero p{ color:var(--muted); line-height:1.7; } 
+
+.card{ background:rgba(16,32,61,.9); border:1px solid var(--border); border-radius:18px; padding:18px; margin-bottom: 15px; } 
+.section-title{ margin:30px 0 14px; font-size:.8rem; letter-spacing:2px; color:var(--accent2); text-transform:uppercase; font-weight: bold; } 
+
+button{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; border:none; padding:12px 18px; border-radius:10px; cursor:pointer; font-weight:600; margin-top:12px; } 
+button.secondary { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; margin-right: 5px; }
+button.sm-btn { padding: 6px 12px; font-size: 0.8rem; margin-top: 0; border-radius: 6px; }
+button.alert-btn { background: linear-gradient(135deg, #f59e0b, #d97706); }
+button.broadcast-btn { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+button.stream-btn { background: linear-gradient(135deg, #22c55e, #16a34a); padding: 6px 12px; font-size: 0.8rem; margin-top: 0; text-decoration: none; color: white; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; }
+
+input, textarea, select{ width:100%; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:10px; padding:12px; color:white; margin-top:6px; margin-bottom:14px; font-family: inherit; } 
+label{ font-size:.8rem; color:var(--muted); font-weight: 500; } 
+
+.checkbox-container { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; cursor: pointer; }
+.checkbox-container input { width: auto; margin: 0; }
+
+.duty-result { margin-top: 15px; padding: 12px; border-radius: 10px; background: rgba(56,189,248,0.1); border: 1px dashed var(--accent2); display: none; font-weight: 500; text-align: center; }
+.preview{ background:linear-gradient(135deg,#1a3a6e,#08111f); border-radius:18px; border:1px solid rgba(56,189,248,.3); padding:24px; margin-top:18px; word-wrap: break-word; } 
+.preview small{ color:var(--accent2); letter-spacing:2px; text-transform:uppercase; display: block; margin-bottom: 5px; } 
+.preview h2{ font-family:'Playfair Display',serif; margin:10px 0 15px 0; font-size: 1.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; } 
+.preview p{ color:#dbeafe; line-height:1.8; margin-bottom: 12px; } 
+
+/* Documentation Accordion Styles */
+.docs-heading { font-weight: 600; color: #fff; margin-top: 14px; font-size: 0.95rem; display: block; }
+.docs-body { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 12px; padding-left: 5px; }
+
+.flyer-preview { background: linear-gradient(135deg, #3b82f6, #06b6d4); color: white; padding: 30px; border-radius: 18px; text-align: center; margin-top: 15px; border: 2px solid rgba(255,255,255,0.2); }
+.flyer-preview h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.flyer-preview h4 { letter-spacing: 3px; font-weight: 400; margin-bottom: 20px; font-size: 0.9rem; }
+.flyer-desc { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 25px; line-height: 1.6; }
+.flyer-meta-grid { display: flex; justify-content: space-around; font-size: 0.9rem; font-weight: bold; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; }
+
+.item-list{ margin-top:12px; } 
+.list-item{ display:flex; justify-content:space-between; align-items:center; padding:12px; border-radius:12px; background:rgba(255,255,255,.03); margin-bottom:10px; border: 1px solid rgba(255,255,255,0.05); } 
+.badge{ background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.3); color:#93c5fd; padding:5px 10px; border-radius999px; font-size:.75rem; } 
+.anon-badge { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.3); color: #fda4af; }
+.delete-btn { background: transparent; color: #ef4444; border: none; margin: 0; padding: 0 5px; font-size: 1.1rem; }
+
+footer{ text-align:center; padding:30px 20px; color:var(--muted); font-size:.85rem; } 
+#installBtn { margin-top: 0; padding: 8px 14px; font-size: 0.85rem; display: none; }
+.action-area { display: flex; gap: 6px; align-items: center; }
+</style> 
+</head> 
+<body> 
+
+<!-- Top Level Brand Representation -->
+<header> 
+    <div class="logo-container">
+        <img src="https://icons8.com" alt="Dove Logo" class="logo-icon">
+        <div class="logo">ME</div> 
+    </div>
+    <button id="installBtn">📲 Install App</button>
+</header> 
+
+<div class="container"> 
+    <!-- Preserved Welcome Note -->
+    <div class="welcome-banner" id="welcomeBanner">
+        <div class="welcome-text">
+            <h4>Welcome to ME</h4>
+            <p>Made Easy for you.</p>
+        </div>
+        <button class="close-banner-btn" onclick="dismissBanner()">✕</button>
+    </div>
+
+    <!-- Church Context Header -->
+    <div class="hero"> 
+        <h1>GEMS FAMILY MANAGEMENT APP</h1> 
+        <p>Your simplified system to coordinate schedules, manage community directories, craft structured group update texts, and generate beautiful mobile announcements.</p> 
+    </div> 
+
+    <!-- 1. USER GUIDE & MANUAL -->
+    <div class="section-title">📘 How It Works & Guide</div>
+    <div class="card">
+        <span class="docs-heading">❓ Can other groups use this?</span>
+        <p class="docs-body">Yes! ME is built as an open platform. While configured for GEMS FAMILY, any fellowship can open this link on their phones, install it, and overwrite the directory or schedules to manage their own custom church groups totally for free.</p>
+        
+        <span class="docs-heading">🔍 Duty Checker & Directory</span>
+        <p class="docs-body">Add profiles in the Directory box. Check the "Anonymous Supporter" toggle if a member prefers financial or operational privacy. Members can safely lookup their assignment days anonymously using the search box above.</p>
+        
+        <span class="docs-heading">🎨 Designers & Broadcast Engine</span>
+        <p class="docs-body">Type information into the Flyer or Card creators to build clean, real-time visual formats. The text transmitter automatically attaches special Markdown symbols so everything looks beautiful and professional when copied into WhatsApp.</p>
+    </div>
+
+    <!-- 2. AUTOMATIC TRI-WEEKLY BROADER -->
+    <div class="section-title">📡 Tri-Weekly Check-in Transmitter</div>
+    <div class="card">
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5;">
+            Click below on <strong>Mondays, Wednesdays, or Saturdays</strong>. The engine automatically reads the calendar, pulls your entire team directory registry, and builds a comprehensive checking notification block to message everyone at once.
+        </p>
+        <button class="broadcast-btn" onclick="triggerTriWeeklyBroadcast()">📣 Generate Today's Mass Group Broadcast</button>
+    </div>
+
+    <!-- 3. CALL STATUS MONITOR BROADCASTER -->
+    <div class="section-title">🔊 Call Status Broadcaster</div>
+    <div class="card">
+        <label>Your Name</label>
+        <input type="text" id="callMemberName" placeholder="Enter your name">
+        
+        <label>Current Status on WhatsApp Call</label>
